@@ -48,3 +48,12 @@ h3{font-family:Georgia,serif;font-size:1.35rem;margin-bottom:.7rem}
 .placeholder-inline{font-size:.8125rem;color:var(--muted);border:1px dashed #a7b5a6;padding:.6rem .9rem;display:inline-block;margin:0}
 @media(max-width:900px){.experience,.quotes.three{gap:2rem}}
 @media(max-width:640px){.experience,.quotes.three,.places{grid-template-columns:1fr}}
+/* Leitfragen und Ansatz in vier Punkten */
+.questions{border-top:1px solid var(--line);padding-block:3rem 3.5rem;display:grid;grid-template-columns:1fr 1.6fr;gap:4rem}
+.questions-head p{color:var(--muted)}
+.questions ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem}
+.questions li{font:1.15rem/1.45 Georgia,serif;border-top:1px solid var(--line);padding:1rem 0 1.1rem}
+.questions li::before{content:"?";font-style:italic;color:var(--accent);margin-right:.6rem}
+.principles .grid{grid-template-columns:repeat(2,1fr);gap:2.5rem 4rem}
+@media(max-width:900px){.questions{grid-template-columns:1fr;gap:1.5rem}}
+@media(max-width:640px){.questions ul,.principles .grid{grid-template-columns:1fr}}

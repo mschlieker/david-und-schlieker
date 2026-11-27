@@ -37,3 +37,14 @@ h3{font-family:Georgia,serif;font-size:1.35rem;margin-bottom:.7rem}
 .steps span{color:var(--muted);font-size:.95rem}
 @media(max-width:900px){.principles .grid,.stats{gap:1.5rem}.steps ol{grid-template-columns:1fr 1fr}.quote-grid{gap:2rem}}
 @media(max-width:640px){.principles .grid,.stats,.quote-grid,.steps ol{grid-template-columns:1fr}.stat strong{font-size:2rem}}
+/* Erfahrung kompakt */
+.experience{display:grid;grid-template-columns:1fr 1.2fr;gap:4rem;align-items:start}
+.experience h2{font-size:2rem;margin-bottom:0}
+.experience p:not(.eyebrow){color:var(--muted)}
+.places{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+.places li{font:1.1rem/1.4 Georgia,serif;color:var(--ink);border-top:1px solid #d3dbd0;padding:.7rem 0}
+.quotes.three{grid-template-columns:repeat(3,1fr);gap:2.5rem;margin:2.8rem 0 1.5rem;border-top:1px solid #d3dbd0;padding-top:2.2rem}
+.quotes.three blockquote p{font-size:1.2rem;line-height:1.45}
+.placeholder-inline{font-size:.8125rem;color:var(--muted);border:1px dashed #a7b5a6;padding:.6rem .9rem;display:inline-block;margin:0}
+@media(max-width:900px){.experience,.quotes.three{gap:2rem}}
+@media(max-width:640px){.experience,.quotes.three,.places{grid-template-columns:1fr}}

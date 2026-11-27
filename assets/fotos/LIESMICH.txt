@@ -1,0 +1,10 @@
+Fotos für die Angebotsseite hier ablegen (jpg, webp oder png, am besten 4:3, ca. 1200 px breit):
+
+vortraege-1  Vortrag auf einer Tagung
+vortraege-2  Diskussion auf dem Podium
+workshops-1  Übungsphase im Workshop
+workshops-2  Austausch in der Gruppe
+beratung-1   Bestandsaufnahme im Gespräch
+beratung-2   Ergebnisse gemeinsam sortieren
+
+Danach python3 tools/build.py . ausführen; die Platzhalter werden automatisch ersetzt.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Erzeugt alle Seiten von davidundschlieker.de aus einer Quelle (gemeinsamer Kopf, Fuß, Raster)."""
+import json
 import sys
 from pathlib import Path
 
@@ -7,6 +8,24 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 MAIL = "kontakt@mortimer-schlieker.de"
 MAILTO = f"mailto:{MAIL}?subject=Erstgespr%C3%A4ch%20mit%20David%20%26%20Schlieker"
 BASE = "https://davidundschlieker.de/"
+# Zugangsschlüssel von web3forms.com (leitet Formularnachrichten an das hinterlegte Postfach weiter).
+# Solange leer, öffnet das Formular ersatzweise das E-Mail-Programm mit der fertigen Nachricht.
+FORM_KEY = ""
+
+ICONS = json.loads((Path(__file__).parent / "icons.json").read_text())  # Lucide, ISC-Lizenz
+
+
+def icon(name, cls="icon"):
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
+
+
+def photo(slug, caption):
+    for ext in ("jpg", "webp", "png"):
+        f = OUT / "assets" / "fotos" / f"{slug}.{ext}"
+        if f.exists():
+            return f'<figure><img src="assets/fotos/{slug}.{ext}" alt="{caption}" loading="lazy" width="800" height="600"><figcaption>{caption}</figcaption></figure>'
+    return f'<figure class="photo-slot">{icon("camera")}<span>Foto folgt</span><figcaption>{caption}</figcaption></figure>'
 
 MENU = [
     ("index.html", "Start", [
@@ -36,7 +55,7 @@ def header(current, has_contact=True):
         cur = ' aria-current="page"' if href == current else ""
         subs = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in sub)
         items.append(f'<li class="has-sub"><a href="{href}"{cur}>{label}</a><ul class="sub">{subs}</ul></li>')
-    contact = "#kontakt" if has_contact else MAILTO
+    contact = "#kontakt" if has_contact else "index.html#kontakt"
     items.append(f'<li><a class="nav-contact" href="{contact}">Kontakt</a></li>')
     return f"""<header class="site-header">
 <div class="wrap header-inner">
@@ -48,11 +67,20 @@ def header(current, has_contact=True):
 
 CONTACT = f"""<section class="band band-ink" id="kontakt" aria-labelledby="kontakt-titel">
 <div class="wrap grid">
-<h2 class="l" id="kontakt-titel">Womit können wir Sie unterstützen?</h2>
-<div class="r contact-body">
-<p>Schreiben Sie uns kurz, was Sie vorhaben: einen Vortrag, einen Workshop oder die Frage, wo KI in Ihrer Organisation weiterhilft. Wir melden uns persönlich und kommen gern zu Ihnen.</p>
-<a class="button button-light" href="{MAILTO}">Erstgespräch anfragen</a>
-</div>
+<div class="l sec-head"><h2 id="kontakt-titel">Womit können wir Sie unterstützen?</h2><p>Schreiben Sie uns kurz, was Sie vorhaben: einen Vortrag, einen Workshop oder die Frage, wo KI in Ihrer Organisation weiterhilft. Wir melden uns persönlich und kommen gern zu Ihnen.</p></div>
+<form class="r contact-form" action="https://api.web3forms.com/submit" method="POST" data-key="{FORM_KEY}">
+<input type="hidden" name="access_key" value="{FORM_KEY}">
+<input type="hidden" name="subject" value="Neue Anfrage über die Website David &amp; Schlieker">
+<input type="hidden" name="from_name" value="Website David &amp; Schlieker">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="f-org">Organisation <span>(optional)</span></label><input id="f-org" name="organisation" type="text" autocomplete="organization"></div>
+<div class="field"><label for="f-topic">Worum geht es?</label><select id="f-topic" name="anliegen"><option>Vortrag oder Keynote</option><option>Workshop oder Weiterbildung</option><option>Beratung und Lösungen</option><option>Etwas anderes</option></select></div>
+<div class="field wide"><label for="f-msg">Ihre Nachricht</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+<div class="field wide check"><input id="f-dsgvo" name="einwilligung" type="checkbox" value="ja" required><label for="f-dsgvo">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verarbeitet werden. Mehr dazu in den <a href="datenschutz.html">Datenschutzhinweisen</a>.</label></div>
+<div class="field wide submit"><button class="button button-light" type="submit">Nachricht senden</button><p class="form-status" role="status" aria-live="polite"></p></div>
+</form>
 </div>
 </section>"""
 
@@ -80,7 +108,8 @@ def page(name, title, desc, body, current=None, contact=True, extra_head=""):
 <link rel="preload" href="assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-{extra_head}</head>
+{extra_head}{'<script src="assets/kontakt.js" defer></script>' if contact else ''}
+</head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <div class="draft">Website-Entwurf zur gemeinsamen Durchsicht</div>
@@ -97,13 +126,13 @@ def page(name, title, desc, body, current=None, contact=True, extra_head=""):
 
 
 PILLARS = [
-    ("vortraege", "Vorträge und Keynotes",
+    ("vortraege", "presentation", "Vorträge und Keynotes",
      "Maßgeschneiderte Vorträge für Tagungen, Führungskreise und Belegschaften: was KI heute kann, was sie für Arbeit, Ausbildung und Weiterbildung bedeutet und wo ihre Grenzen liegen.",
      "Zu den Vorträgen"),
-    ("workshops", "Workshops und Weiterbildung",
+    ("workshops", "users-round", "Workshops und Weiterbildung",
      "Wir konzipieren und leiten Workshops für Teams, Führungskräfte und Gremien und moderieren Ihre Veranstaltungen. Geübt wird an Aufgaben aus Ihrem Arbeitsalltag.",
      "Zu den Workshops"),
-    ("beratung", "Beratung und Lösungen",
+    ("beratung", "compass", "Beratung und Lösungen",
      "Keine Beratung von der Stange: Gemeinsam machen wir eine Bestandsaufnahme und klären, was in Ihrer Organisation relevant, umsetzbar und sinnvoll ist, bis zur Einführung im Arbeitsalltag.",
      "Zur Beratung"),
 ]
@@ -111,8 +140,8 @@ PILLARS = [
 
 def pillar_cards(prefix):
     return "\n".join(
-        f'<a class="pillar third" href="{prefix}#{pid}"><h3>{t}</h3><p>{d}</p><span class="more">{m}</span></a>'
-        for pid, t, d, m in PILLARS)
+        f'<a class="pillar third" href="{prefix}#{pid}"><span class="icon-badge">{icon(ic)}</span><h3>{t}</h3><p>{d}</p><span class="more">{m}</span></a>'
+        for pid, ic, t, d, m in PILLARS)
 
 
 # ---------------------------------------------------------------- Startseite
@@ -121,8 +150,8 @@ QA = [
      "Das klären wir an Ihren Abläufen, nicht am Werkzeug. Gemeinsam schauen wir, welche Aufgaben viel Zeit binden und wo KI verlässlich hilft, etwa bei Entwürfen, Dokumentation, Zusammenfassungen oder Recherchen. Wir sagen auch offen, wo sie nicht hilft."),
     ("Welches Werkzeug passt zu uns, und was passiert dabei mit unseren Daten?",
      "Wir vergleichen Anwendungen und Modelle nach Ihren Anforderungen, von Copilot oder ChatGPT bis zu offenen Modellen, die auf eigenen Servern laufen. Datenschutz und Vertraulichkeit gehören von Anfang an dazu. Wir verkaufen keine Lizenzen und empfehlen, was zu Ihnen passt."),
-    ("Wie nehmen wir alle mit, auch die Skeptischen?",
-     "Indem alle beteiligt werden, bevor entschieden ist. Hinter Skepsis steckt oft eine berechtigte Sorge um Qualität oder den eigenen Arbeitsplatz. Wer versteht, wie KI funktioniert und wo sie irrt, kann selbst beurteilen, wann sie hilft."),
+    ("Wie nehmen wir alle mit und stärken das Menschliche?",
+     "Indem alle beteiligt werden, bevor entschieden ist, und Sorgen um Qualität oder den eigenen Arbeitsplatz ernst genommen werden. KI soll Menschen entlasten und Raum schaffen für das, was sie auszeichnet: Erfahrung, Urteilsvermögen und der Umgang miteinander. Wer versteht, wie KI funktioniert und wo sie irrt, kann selbst beurteilen, wann sie hilft."),
     ("Wo fangen wir an, ohne gleich viel Geld auszugeben?",
      "Mit einem überschaubaren ersten Schritt: einem Vortrag, einem Workshop oder einer Bestandsaufnahme. Danach wissen Sie, wo sich weitere Schritte lohnen. Ob Fördermittel infrage kommen, prüfen wir gemeinsam mit Ihnen."),
     ("Was bedeutet KI für Ausbildung, Weiterbildung und die Arbeitsplätze bei uns?",
@@ -133,12 +162,12 @@ QA = [
 faq = "\n".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in QA)
 
 PRINCIPLES = [
-    ("Erst zuhören", "Wir verschaffen uns gemeinsam mit Ihnen ein Bild: Aufgaben, Abläufe, Sorgen und Ideen. Erst danach sprechen wir über Werkzeuge, und nur über solche, die bei Ihnen umsetzbar sind."),
-    ("Produktiver und kompetenter zugleich", "Gute Lösungen nehmen Arbeit ab und machen die Menschen, die damit arbeiten, sicherer und fähiger. So werden Arbeitsplätze aufgewertet, statt ersetzt zu werden."),
-    ("Das Miteinander im Blick", "KI verändert, wer was macht und wie Teams zusammenarbeiten. Wir achten darauf, dass Arbeit dabei nicht nur schneller wird, sondern das Miteinander besser."),
-    ("Grundlagen kritisch vermitteln", "Wir versprechen keine schnellen Prozentzahlen. Wir zeigen, wie KI funktioniert, wo sie irrt und wann sie sich lohnt. So entsteht Urteilsvermögen, das bleibt."),
+    ("ear", "Erst zuhören", "Wir verschaffen uns gemeinsam mit Ihnen ein Bild: Aufgaben, Abläufe, Sorgen und Ideen. Erst danach sprechen wir über Werkzeuge, und nur über solche, die bei Ihnen umsetzbar sind."),
+    ("sprout", "Produktiver und kompetenter zugleich", "Gute Lösungen nehmen Arbeit ab und machen die Menschen, die damit arbeiten, sicherer und fähiger. So werden Arbeitsplätze aufgewertet, statt ersetzt zu werden."),
+    ("handshake", "Das Miteinander im Blick", "KI verändert, wer was macht und wie Teams zusammenarbeiten. Wir achten darauf, dass Arbeit dabei nicht nur schneller wird, sondern das Miteinander besser."),
+    ("search-check", "Grundlagen kritisch vermitteln", "Wir versprechen keine schnellen Prozentzahlen. Wir zeigen, wie KI funktioniert, wo sie irrt und wann sie sich lohnt. So entsteht Urteilsvermögen, das bleibt."),
 ]
-principles = "\n".join(f'<article><h3>{t}</h3><p>{d}</p></article>' for t, d in PRINCIPLES)
+principles = "\n".join(f'<article>{icon(ic, "icon icon-line")}<h3>{t}</h3><p>{d}</p></article>' for ic, t, d in PRINCIPLES)
 
 QUOTES = [
     ("Tolles Dozententeam mit breitem praxisnahen Wissen. Ich kann mir nicht vorstellen, dass teure externe Angebote bedeutend passender sind.", "Workshop am BIBB, 2025"),
@@ -225,11 +254,21 @@ page("index.html", "David &amp; Schlieker · KI in der Arbeitswelt, mit den Mens
 </section>""", current="index.html", extra_head=LD)
 
 # ---------------------------------------------------------------- Angebot
+PHOTOS = {
+    "vortraege": ("Vortrag auf einer Tagung", "Diskussion auf dem Podium"),
+    "workshops": ("Übungsphase im Workshop", "Austausch in der Gruppe"),
+    "beratung": ("Bestandsaufnahme im Gespräch", "Ergebnisse gemeinsam sortieren"),
+}
+PILLAR_ICON = {"vortraege": "presentation", "workshops": "users-round", "beratung": "compass"}
+
+
 def pillar_section(pid, title, lead, articles, tone):
     arts = "\n".join(f'<article><h3>{t}</h3>{b}</article>' for t, b in articles)
+    photos = "".join(photo(f"{pid}-{i}", c) for i, c in enumerate(PHOTOS[pid], 1))
+    arts = f'<div class="photos">{photos}</div>\n' + arts
     return f"""<section class="band {tone}" id="{pid}" aria-labelledby="{pid}-titel">
 <div class="wrap grid">
-<div class="l sec-head sticky"><h2 id="{pid}-titel">{title}</h2><p>{lead}</p></div>
+<div class="l sec-head sticky"><span class="icon-badge icon-badge-soft">{icon(PILLAR_ICON[pid])}</span><h2 id="{pid}-titel">{title}</h2><p>{lead}</p></div>
 <div class="r offers">
 {arts}
 </div>
@@ -361,11 +400,11 @@ page("datenschutz.html", "Datenschutz · David &amp; Schlieker",
 <h1>Datenschutz</h1>
 <p class="legal-note">Die Datenschutzhinweise müssen vor der öffentlichen Veröffentlichung auf den tatsächlichen Anbieter und Betrieb abgestimmt werden. Diese Seite dokumentiert den technischen Entwurfsstand und ist keine vollständige Datenschutzerklärung.</p>
 <h2>Technischer Stand</h2>
-<p>Der Entwurf verwendet keine Analysewerkzeuge, keine eingebetteten Drittanbieterinhalte, kein Kontaktformular und keine durch die Website gesetzten Cookies. Die Schriftarten (IBM Plex, SIL Open Font License) werden von dieser Website selbst ausgeliefert, nicht von Drittanbietern.</p>
+<p>Der Entwurf verwendet keine Analysewerkzeuge, keine eingebetteten Drittanbieterinhalte und keine durch die Website gesetzten Cookies. Die Schriftarten (IBM Plex, SIL Open Font License) werden von dieser Website selbst ausgeliefert, nicht von Drittanbietern.</p>
 <h2>Hosting</h2>
 <p>Die Website wird über GitHub Pages bereitgestellt. Die dort stattfindende Verarbeitung von Verbindungsdaten und mögliche Drittlandübermittlungen sind in den endgültigen Hinweisen zu berücksichtigen.</p>
-<h2>Kontaktaufnahme per E-Mail</h2>
-<p>Die Kontaktlinks öffnen das E-Mail-Programm. Eine Nachricht wird erst durch die absendende Person versendet. Verantwortlichkeit, Rechtsgrundlagen, Empfänger und Aufbewahrungsfristen sind für den tatsächlichen Geschäftsbetrieb zu ergänzen.</p>
+<h2>Kontaktformular</h2>
+<p>Angaben aus dem Kontaktformular (Name, E-Mail-Adresse, Organisation, Anliegen und Nachricht) werden über den Formulardienst Web3Forms an unser E-Mail-Postfach weitergeleitet und nur zur Bearbeitung der Anfrage verwendet. Angaben zum Anbieter des Formulardienstes, zu Rechtsgrundlagen, möglichen Drittlandübermittlungen und Aufbewahrungsfristen sind vor der Veröffentlichung zu ergänzen.</p>
 <h2>Noch zu vervollständigen</h2>
 <p>Verantwortliche Stelle und Kontakt, Zwecke und Rechtsgrundlagen der Verarbeitung, Hosting und mögliche Drittlandübermittlungen, Löschfristen, Betroffenenrechte sowie das Beschwerderecht bei der zuständigen Aufsichtsbehörde.</p>
 </section>""", contact=False)

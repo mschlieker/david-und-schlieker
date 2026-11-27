@@ -17,6 +17,7 @@
 <link rel="preload" href="assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="assets/kontakt.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -62,11 +63,20 @@
 </section>
 <section class="band band-ink" id="kontakt" aria-labelledby="kontakt-titel">
 <div class="wrap grid">
-<h2 class="l" id="kontakt-titel">Womit können wir Sie unterstützen?</h2>
-<div class="r contact-body">
-<p>Schreiben Sie uns kurz, was Sie vorhaben: einen Vortrag, einen Workshop oder die Frage, wo KI in Ihrer Organisation weiterhilft. Wir melden uns persönlich und kommen gern zu Ihnen.</p>
-<a class="button button-light" href="mailto:kontakt@mortimer-schlieker.de?subject=Erstgespr%C3%A4ch%20mit%20David%20%26%20Schlieker">Erstgespräch anfragen</a>
-</div>
+<div class="l sec-head"><h2 id="kontakt-titel">Womit können wir Sie unterstützen?</h2><p>Schreiben Sie uns kurz, was Sie vorhaben: einen Vortrag, einen Workshop oder die Frage, wo KI in Ihrer Organisation weiterhilft. Wir melden uns persönlich und kommen gern zu Ihnen.</p></div>
+<form class="r contact-form" action="https://api.web3forms.com/submit" method="POST" data-key="">
+<input type="hidden" name="access_key" value="">
+<input type="hidden" name="subject" value="Neue Anfrage über die Website David &amp; Schlieker">
+<input type="hidden" name="from_name" value="Website David &amp; Schlieker">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="f-org">Organisation <span>(optional)</span></label><input id="f-org" name="organisation" type="text" autocomplete="organization"></div>
+<div class="field"><label for="f-topic">Worum geht es?</label><select id="f-topic" name="anliegen"><option>Vortrag oder Keynote</option><option>Workshop oder Weiterbildung</option><option>Beratung und Lösungen</option><option>Etwas anderes</option></select></div>
+<div class="field wide"><label for="f-msg">Ihre Nachricht</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+<div class="field wide check"><input id="f-dsgvo" name="einwilligung" type="checkbox" value="ja" required><label for="f-dsgvo">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verarbeitet werden. Mehr dazu in den <a href="datenschutz.html">Datenschutzhinweisen</a>.</label></div>
+<div class="field wide submit"><button class="button button-light" type="submit">Nachricht senden</button><p class="form-status" role="status" aria-live="polite"></p></div>
+</form>
 </div>
 </section>
 </main>

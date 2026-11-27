@@ -63,15 +63,6 @@ h3{font-family:Georgia,serif;font-size:1.35rem;margin-bottom:.7rem}
 .pillars .eyebrow{margin-bottom:.6rem}
 .pillars h2{font-size:1.75rem;margin-bottom:.8rem}
 .pillars p:not(.eyebrow){color:var(--muted)}
-.impressions{border-top:1px solid var(--line);padding-block:3rem 3.5rem}
-.impressions-head h2{font-size:1.6rem;margin-bottom:2rem}
-.impressions-head .eyebrow{margin-bottom:.6rem}
-.impressions-grid{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:1.5rem 2rem}
-.impressions-grid figure{margin:0}
-.impressions-grid .wide{grid-row:span 2}
-.impressions-grid img{width:100%;height:auto;display:block}
-.impressions-grid .photo-placeholder{height:170px}
-.impressions-grid figcaption{font-size:.8125rem;color:var(--muted);margin-top:.6rem;line-height:1.5}
 .talks-label{font-size:.6875rem!important;letter-spacing:.14em;font-weight:600;text-transform:uppercase;color:var(--ink)!important;margin:2rem 0 .4rem}
 .talks{list-style:none;padding:0;margin:0}
 .talks li{border-top:1px solid #d3dbd0;padding:.65rem 0;font-size:.9375rem;color:var(--muted)}
@@ -83,4 +74,42 @@ h3{font-family:Georgia,serif;font-size:1.35rem;margin-bottom:.7rem}
 .funding li{border-top:1px solid var(--line);padding:.8rem 0;color:var(--muted)}
 .funding li a{color:var(--ink);font-weight:600}
 @media(max-width:900px){.pillars{gap:1.5rem}.funding{grid-template-columns:1fr;gap:1.5rem}}
-@media(max-width:640px){.pillars,.impressions-grid{grid-template-columns:1fr}.impressions-grid .wide{grid-row:auto}}
+@media(max-width:640px){.pillars{grid-template-columns:1fr}}
+/* Überarbeitung 27.11. nachmittags: Bänder, Q&A, Säulen, Kontaktfläche */
+.hero-lead{font:1.15rem/1.6 Georgia,serif;color:var(--accent);max-width:640px;margin-bottom:1.6rem;padding-left:1rem;border-left:2px solid var(--accent)}
+.band{padding-block:3.5rem}
+.band.soft,.questions-band{background:var(--soft)}
+.pillars-section{border-top:1px solid var(--line);padding-block:3rem 3.5rem}
+.pillars-section .pillars{border-top:0;padding:0}
+.pillars article{background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);padding:1.8rem 1.6rem 1.6rem;max-width:none}
+.questions-band .questions{border-top:0;padding-block:0}
+.faq details{border-top:1px solid #d3dbd0}
+.faq details:last-child{border-bottom:1px solid #d3dbd0}
+.faq summary{list-style:none;cursor:pointer;font:1.15rem/1.45 Georgia,serif;padding:1.1rem 2.5rem 1.1rem 0;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:.2rem;top:.95rem;font:400 1.5rem/1 'Segoe UI',Arial,sans-serif;color:var(--accent)}
+.faq details[open] summary::after{content:"–"}
+.faq summary:hover{color:var(--accent)}
+.faq summary:focus-visible{outline:3px solid #a46c2c;outline-offset:3px}
+.faq details p{color:var(--muted);max-width:680px;margin:0;padding:0 2.5rem 1.3rem 0}
+.contact-band{background:var(--ink);color:#fff;margin-top:0}
+.contact-band .contact h2{color:#fff}
+.contact-band .contact p{color:#cfd9d3}
+.contact-band .button{background:#fff;color:var(--ink);border-color:#fff}
+.contact-band .button:hover{background:var(--soft);color:var(--ink)}
+.contact-band+.footer{border-top:0}
+.pillar-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;padding-bottom:3.5rem}
+.pillar-nav a{display:block;text-decoration:none;border:1px solid var(--line);border-top:3px solid var(--accent);padding:1.3rem 1.4rem;background:#fff}
+.pillar-nav a:hover{background:var(--soft);color:var(--ink)}
+.pillar-nav .num{margin-bottom:.3rem}
+.pillar-nav strong{display:block;font:400 1.35rem/1.25 Georgia,serif;margin-bottom:.25rem}
+.pillar-nav small{color:var(--muted);font-size:.875rem}
+.pillar-block{scroll-margin-top:1rem}
+.pillar-head{display:grid;grid-template-columns:110px 1fr;gap:1.5rem;align-items:end;padding-bottom:1.6rem;border-bottom:2px solid var(--ink)}
+.pillar-num{font:italic 4.2rem/0.9 Georgia,serif;color:var(--accent)}
+.pillar-head h2{font-size:2.4rem;margin:0 0 .35rem}
+.pillar-head p{color:var(--muted);margin:0}
+.pillar-block .offer-list article:first-child{border-top:0}
+.pillar-block .offer-list article:last-child{padding-bottom:0}
+@media(max-width:900px){.pillar-nav{gap:1rem}}
+@media(max-width:640px){.pillars,.pillar-nav{grid-template-columns:1fr}.pillar-head{grid-template-columns:1fr;gap:.5rem}.pillar-num{font-size:3rem}.pillar-head h2{font-size:2rem}.band{padding-block:2.5rem}.faq summary{font-size:1.05rem}}
